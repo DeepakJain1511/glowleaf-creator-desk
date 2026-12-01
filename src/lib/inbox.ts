@@ -22,7 +22,8 @@ export async function pollInbox(): Promise<{ checked: number; processed: number;
     await client.connect();
     const lock = await client.getMailboxLock("INBOX");
     try {
-      const uids = (await client.search({ seen: false, subject: "INV-" }, { uid: true })) || [];
+      const since = new Date(Date.now() - 3 * 24 * 3600 * 1000);
+      const uids = (await client.search({ seen: false, subject: "INV-", since }, { uid: true })) || [];
       for (const uid of uids) {
         checked++;
         const msg = await client.fetchOne(String(uid), { source: true }, { uid: true });
@@ -30,13 +31,19 @@ export async function pollInbox(): Promise<{ checked: number; processed: number;
         const mail = await simpleParser(msg.source);
         const from = mail.from?.value?.[0]?.address?.toLowerCase() ?? "";
         const subject = mail.subject ?? "";
-        await client.messageFlagsAdd(String(uid), ["\\Seen"], { uid: true });
-        // ignore our own outgoing copies and the manager-facing mails
-        if (!from || from === me || /^escalation/i.test(subject) || /creator outreach summary/i.test(subject)) continue;
+        // our own outgoing copies and manager-facing mails: just mark read
+        if (from === me || /^escalation/i.test(subject) || /creator outreach summary/i.test(subject)) {
+          await client.messageFlagsAdd(String(uid), ["\\Seen"], { uid: true });
+          continue;
+        }
         const body = (mail.text || "").trim();
-        if (!body) continue;
+        if (!from || !body) continue;
         const r = await handleReply({ fromEmail: from, subject, body });
-        if (r.matched) processed++;
+        // Only touch mail that really belongs to an invitation; leave everything else unread.
+        if (r.matched) {
+          processed++;
+          await client.messageFlagsAdd(String(uid), ["\\Seen"], { uid: true });
+        }
       }
     } finally {
       lock.release();
