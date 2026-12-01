@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { tick } from "@/lib/engine";
+import { pollInbox } from "@/lib/inbox";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -14,7 +15,8 @@ async function run(req: NextRequest) {
   if (secret && !fromDashboard && auth !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ ok: true, ...(await tick()) });
+  const inbox = await pollInbox();
+  return NextResponse.json({ ok: true, inbox, ...(await tick()) });
 }
 export async function GET(req: NextRequest) {
   return run(req);

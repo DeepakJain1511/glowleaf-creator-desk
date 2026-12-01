@@ -11,6 +11,18 @@ export type SendArgs = {
   batchId?: string | null;
 };
 
+import nodemailer from "nodemailer";
+
+export const gmailConfigured = () => !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+function gmailTransport() {
+  return nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: { user: process.env.GMAIL_USER, pass: (process.env.GMAIL_APP_PASSWORD || "").replace(/\s/g, "") },
+  });
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let lastSend = 0;
 
@@ -34,17 +46,29 @@ export async function sendMail(a: SendArgs): Promise<{ ok: boolean; error?: stri
   lastSend = Date.now();
 
   try {
-    if (!process.env.RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
-    const resend = new Resend(process.env.RESEND_API_KEY);
-    const { data, error: err } = await resend.emails.send({
-      from,
-      to: actualTo,
-      subject: a.subject,
-      text,
-      ...(s.reply_to ? { replyTo: s.reply_to } : {}),
-    });
-    if (err) throw new Error(err.message);
-    providerId = data?.id ?? null;
+    if (gmailConfigured()) {
+      // Gmail SMTP: can email any address, no domain needed. Gmail always sends as the account itself.
+      const info = await gmailTransport().sendMail({
+        from: `${s.from_name} <${process.env.GMAIL_USER}>`,
+        to: actualTo,
+        subject: a.subject,
+        text,
+        replyTo: s.reply_to || process.env.GMAIL_USER,
+      });
+      providerId = info.messageId ?? null;
+    } else {
+      if (!process.env.RESEND_API_KEY) throw new Error("No email provider configured");
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      const { data, error: err } = await resend.emails.send({
+        from,
+        to: actualTo,
+        subject: a.subject,
+        text,
+        ...(s.reply_to ? { replyTo: s.reply_to } : {}),
+      });
+      if (err) throw new Error(err.message);
+      providerId = data?.id ?? null;
+    }
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
     delivery = `failed: ${error}`.slice(0, 300);
