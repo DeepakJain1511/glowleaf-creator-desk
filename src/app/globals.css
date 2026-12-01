@@ -97,6 +97,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .skeleton { background: linear-gradient(90deg, #f1f2ee, #e7e9e4, #f1f2ee); background-size: 200% 100%; animation: sh 1.4s infinite; border-radius: 14px; }
 @keyframes sh { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
 
+@keyframes fill { from { width: 0 } to { width: 100% } }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 

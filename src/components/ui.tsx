@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { STATE, initials, inr } from "@/lib/brand";
+import { STATE, initials, inr, ringFor } from "@/lib/brand";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -32,6 +32,27 @@ export function Avatar({ name, state, size = 40 }: { name: string; state: string
       {initials(name)}
     </span>
   );
+}
+
+/** Instagram-style story ring around a creator avatar; the ring colour shows the deal status. */
+export function StoryRing({ name, state, size = 64, onClick, label, sub }: { name: string; state: string; size?: number; onClick?: () => void; label?: string; sub?: string }) {
+  const inner = (
+    <>
+      <span className="grid place-items-center rounded-full" style={{ width: size + 8, height: size + 8, background: ringFor(state), padding: 3 }}>
+        <span className="grid h-full w-full place-items-center rounded-full bg-white" style={{ padding: 3 }}>
+          <Avatar name={name} state={state} size={size - 6} />
+        </span>
+      </span>
+      {label !== undefined && (
+        <span className="mt-1.5 block w-[78px] truncate text-center text-[12px] font-medium">{label}
+          {sub && <span className="muted block text-[10.5px] font-normal">{sub}</span>}
+        </span>
+      )}
+    </>
+  );
+  return onClick ? (
+    <button className="shrink-0 transition-transform hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--mint-deep)] rounded-2xl" onClick={onClick} aria-label={`${name}, ${STATE[state]?.label}`}>{inner}</button>
+  ) : <span className="shrink-0">{inner}</span>;
 }
 
 /** Circular progress ring: how many invitations are dealt with. */

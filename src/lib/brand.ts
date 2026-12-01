@@ -48,24 +48,15 @@ export const COLUMNS: { key: string; title: string; sub: string; states: string[
 export const LIVE = ["INVITED", "COUNTERED", "CLARIFYING"];
 export const isLive = (s: string) => LIVE.includes(s);
 
-/* Product imagery from glowleafcosmetic.com, used to give each campaign a face. */
-export const IMG = {
-  night: "/brand/night-hero.webp",
-  nightOpen: "/brand/night-open.webp",
-  serum: "/brand/serum-lifestyle.webp",
-  facewash: "/brand/facewash-lifestyle.webp",
-  day: "/brand/day-lifestyle.webp",
-  banner: "/brand/brighter-glow.webp",
-  serumPack: "/brand/serum-pack.webp",
-  facewashPack: "/brand/facewash-pack.webp",
-};
-
-export function productFor(campaign: string): { name: string; img: string; blurb: string } {
-  const c = (campaign || "").toLowerCase();
-  if (/serum|vitamin|vit c/.test(c)) return { name: "Vitamin C 10% Face Serum", img: IMG.serum, blurb: "Real Vitamin C for a brighter you" };
-  if (/face\s?wash|cleans/.test(c)) return { name: "Bridal Pearl Facewash", img: IMG.facewash, blurb: "Start fresh, stay soft" };
-  if (/day|spf|miracle|sun/.test(c)) return { name: "Miracle Day Cream SPF 30", img: IMG.day, blurb: "Moisture and SPF 30, in one step" };
-  return { name: "Bridal Pearl Night Repair Cream", img: IMG.night, blurb: "Bridal glow, every single night" };
+/** Instagram-style story ring colours per status. */
+export function ringFor(state: string): string {
+  switch (state) {
+    case "CONFIRMED": return "linear-gradient(45deg,#2f8a66,#7fd1ac)";
+    case "ESCALATED": return "linear-gradient(45deg,#b85c7e,#6228d7)";
+    case "DECLINED":
+    case "NO_RESPONSE": return "linear-gradient(45deg,#cfd3cf,#e7e9e4)";
+    default: return "linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7)";
+  }
 }
 
 /** Plain-English sentence for one email event, for the live activity feed. */
