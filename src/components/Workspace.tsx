@@ -56,7 +56,7 @@ export function Profile({ batch, invs, batches, activeId, onSelect, onCreate }: 
       </div>
 
       {/* campaigns as Highlights */}
-      <div className="no-scrollbar mt-7 flex gap-5 overflow-x-auto border-t pt-5" role="tablist" aria-label="Campaigns">
+      <div className="no-scrollbar mt-7 flex gap-5 overflow-x-auto border-t px-1 pb-1 pt-5" role="tablist" aria-label="Campaigns">
         {batches.map((b) => {
           const sel = activeId === b.id;
           const grad = b.status === "rejected" ? "linear-gradient(45deg,#b85c7e,#6228d7)" : b.status === "completed" ? "linear-gradient(45deg,#2f8a66,#7fd1ac)" : "linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7)";
