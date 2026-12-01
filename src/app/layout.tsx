@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Albert_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// The same two typefaces glowleafcosmetic.com uses.
+const albert = Albert_Sans({ subsets: ["latin"], variable: "--font-albert", display: "swap" });
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", style: ["normal", "italic"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "Glowleaf Creator Desk",
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${albert.variable} ${fraunces.variable}`}>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );
