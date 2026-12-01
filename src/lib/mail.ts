@@ -53,7 +53,8 @@ export async function sendMail(a: SendArgs): Promise<{ ok: boolean; error?: stri
         to: actualTo,
         subject: a.subject,
         text,
-        replyTo: s.reply_to || process.env.GMAIL_USER,
+        // Replies must land in the mailbox the app reads, so always use the Gmail account.
+        replyTo: process.env.GMAIL_USER,
       });
       providerId = info.messageId ?? null;
     } else {
