@@ -270,6 +270,11 @@ export async function checkComplete(batchId: string) {
   const to = String(b.manager_email).split(",").map((x) => x.trim()).filter(Boolean);
   const m = T.summary(lines);
   const res = await sendMail({ to, subject: m.subject, text: m.text, kind: "summary", batchId });
-  if (!res.ok) await q("update batches set summary_sent_at=null, status='running' where id=$1", [batchId]);
+  if (!res.ok) {
+    // Retry transient failures on later ticks, but give up after 3 attempts so a permanently
+    // bad address cannot loop forever. The failure stays visible in the manager inbox panel.
+    const [{ n }] = await q<{ n: number }>("select count(*)::int as n from messages where batch_id=$1 and kind='summary'", [batchId]);
+    if (n < 3) await q("update batches set summary_sent_at=null, status='running' where id=$1", [batchId]);
+  }
   return res.ok;
 }
